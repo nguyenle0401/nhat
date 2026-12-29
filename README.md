@@ -46,6 +46,10 @@ Lưu lại là mẫu xuất hiện, không phải sửa file nào khác. Muốn 
     npm run anh                       # chụp mẫu chưa có ảnh
     npm run anh -- ga-cuoi            # chụp lại một mẫu
 
+## Âm thanh
+
+Mọi tiếng đều tạo bằng Web Audio, không có file âm thanh nào. Tiếng của trang thư viện nằm ở `src/tieng.ts`. Mỗi mẫu có khối `Tieng` riêng ở cuối `index.html`, nên tải về vẫn có tiếng; xoá khối đó là mẫu im lặng. Nút Tắt tiếng trên trang báo cho mẫu bằng `postMessage({ nhatTieng: false })`.
+
 ## Lưu ý
 
 - Mẫu chạy trong iframe có `sandbox`, nên không đọc được dữ liệu của trang thư viện. `localStorage` cũng không dùng được khi xem thử.

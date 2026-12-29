@@ -55,4 +55,25 @@ document.querySelectorAll('.kieu button').forEach(b=>{b.setAttribute('aria-press
 const q=K[s.k],l=q.ke?q.ke.reduce((x,y)=>x+y):1,g=(x,y)=>y?g(y,x%y):x,L=(x,y)=>x*y/g(x,y),t=document.createElement('canvas'),o=8,n=L(L(q.go.length,q.dap.length),l);t.width=t.height=n*o;det(t,s.k,s.a,s.b,o);const u=t.toDataURL(),w=n*3.4;document.querySelectorAll('pattern').forEach(p=>{p.setAttribute('width',w);p.setAttribute('height',w);p.firstChild.setAttribute('width',w);p.firstChild.setAttribute('height',w);p.firstChild.setAttribute('href',u)});
 $('tong').textContent=`${s.k}, một mét 620.000 đ, dệt trong 9 ngày`;$('dat').textContent='Xin mẫu vải 10 × 10 cm'}
 $('dat').onclick=()=>$('dat').textContent='Đã ghi mẫu này vào sổ dệt';addEventListener('resize',ve);ve();
-</script></body></html>
+</script><script>
+// Âm thanh của mẫu này, tạo bằng Web Audio nên không cần file nào. Muốn bỏ tiếng thì xoá khối script này.
+const Tieng=(()=>{let c,g,z,bat=true;const mo=()=>{if(!c){const K=window.AudioContext||window.webkitAudioContext;if(!K)return;c=new K();g=c.createDynamicsCompressor();g.connect(c.destination);z=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=z.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(c.state==='suspended')c.resume()};
+for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,mo,{capture:true,passive:true});
+addEventListener('message',e=>{if(typeof e.data?.nhatTieng==='boolean')bat=e.data.nhatTieng});
+const ra=(s,t,d,v)=>{const a=c.createGain(),b=c.currentTime+t;a.gain.setValueAtTime(.0001,b);a.gain.linearRampToValueAtTime(v,b+Math.min(.006,d/3));a.gain.exponentialRampToValueAtTime(.0001,b+d);s.connect(a).connect(g);return b};
+return{
+// o: nốt nhạc, trượt từ f tới f2
+o(f,{f2,d=.15,v=.2,w='sine',t=0}={}){if(!bat||!c)return;const s=c.createOscillator();s.type=w;const b=ra(s,t,d,v);s.frequency.setValueAtTime(f,b);if(f2)s.frequency.exponentialRampToValueAtTime(f2,b+d);s.start(b);s.stop(b+d+.02)},
+// n: tiếng ồn đã lọc quanh tần số f
+n(f,{f2,q=1,d=.1,v=.2,k='bandpass',t=0}={}){if(!bat||!c)return;const s=c.createBufferSource(),l=c.createBiquadFilter();s.buffer=z;s.loop=true;l.type=k;l.Q.value=q;s.connect(l);const b=ra(l,t,d,v);l.frequency.setValueAtTime(f,b);if(f2)l.frequency.exponentialRampToValueAtTime(f2,b+d);s.start(b,Math.random()*.9);s.stop(b+d+.02)},
+// Gọi thêm f mỗi khi hàm tên ten của trang chạy
+khi(ten,f){const g=window[ten];window[ten]=function(...a){f(...a);return g.apply(this,a)}},
+// Bấm vào phần tử khớp chọn lọc thì gọi f
+bam(cl,f){addEventListener('click',e=>{const x=e.target.closest?.(cl);if(x&&!x.disabled)f(x)},true)},
+// Hãm lại để không kêu quá dày
+ham(ms,f){let l=-1e9;return(...a)=>{const n=performance.now();if(n-l>=ms){l=n;f(...a)}}}}})();
+Tieng.bam('.kieu button,.mau button',()=>{for(const t of[0,.15]){Tieng.o(190-t*300,{f2:80,d:.07,v:.45,t});Tieng.n(1300,{q:1.5,d:.05,v:.3,t})}Tieng.n(700,{f2:2300,q:1,d:.13,v:.12,t:.03})});
+document.getElementById('co').addEventListener('input',e=>Tieng.o(130+e.target.value*14,{d:.09,v:.12,w:'triangle'}));
+Tieng.bam('#dat',()=>{Tieng.o(659,{d:.3,v:.14});Tieng.o(988,{d:.5,v:.14,t:.1})});
+</script>
+</body></html>
