@@ -6,7 +6,8 @@ import { tieng } from './tieng'
 const giam = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** Đổi giao diện kèm View Transitions; trình duyệt cũ thì đổi thẳng. */
 function chuyen(lam: () => void) {
-  if (!document.startViewTransition || giam()) return lam()
+  // Điện thoại phải chụp lại cả chục ảnh lớn nên giật, đổi thẳng cho mượt.
+  if (!document.startViewTransition || giam() || matchMedia('(max-width: 899px)').matches) return lam()
   document.startViewTransition(() => flushSync(lam))
 }
 const docLuu = (): string[] => {
@@ -88,13 +89,18 @@ export function App() {
   )
 }
 
+/** Safari trên iPhone và Firefox chưa có ô chọn kiểu mới. Ở đó ta hiện chữ thường và đặt ô chọn trong suốt lên trên. */
+const CHON_MOI = CSS.supports('appearance', 'base-select')
+const thuong = (x: string) => x.charAt(0).toLowerCase() + x.slice(1)
+
 function Chon(p: { nhan: string; giatri: string; dat: (v: string) => void; ds: string[]; tatca: string }) {
-  return (
+  const o = (
     <select aria-label={p.nhan} value={p.giatri} onChange={(e) => p.dat(e.target.value)}>
       <option value="">{p.tatca}</option>
-      {p.ds.map((x) => <option key={x} value={x}>{x.charAt(0).toLowerCase() + x.slice(1)}</option>)}
+      {p.ds.map((x) => <option key={x} value={x}>{thuong(x)}</option>)}
     </select>
   )
+  return CHON_MOI ? o : <span className="chon"><span aria-hidden="true">{p.giatri ? thuong(p.giatri) : p.tatca}</span>{o}</span>
 }
 
 function The({ m, thu, luu, doiLuu }: { m: Mau; thu: number; luu: boolean; doiLuu: (s: string) => void }) {
@@ -135,6 +141,7 @@ function Xem({ m, ds, luu, doiLuu, coTieng, doiTieng }: { m: Mau; ds: Mau[]; luu
   const [html, dat] = useState('')
   const [co, datCo] = useState(0)
   const [tin, datTin] = useState('')
+  const [moTin, datMoTin] = useState(false)
   const hop = useRef<HTMLDialogElement>(null)
   const khung = useRef<HTMLIFrameElement>(null)
   // Mẫu chạy trong iframe riêng nên phải báo cho nó biết khách đang bật hay tắt tiếng.
@@ -169,12 +176,13 @@ function Xem({ m, ds, luu, doiLuu, coTieng, doiTieng }: { m: Mau; ds: Mau[]; luu
           {html && <iframe ref={khung} onLoad={baoTieng} title={'Mẫu ' + m.ten} sandbox="allow-scripts allow-forms allow-popups allow-modals" allow="autoplay; clipboard-write" srcDoc={nhung(html)} />}
         </div>
       </div>
-      <aside>
-        <div className="dk">
+      <aside className={moTin ? 'mo' : ''}>
+        <div className="dk dau-dk">
           <button className="chinh" onClick={dong}>Đóng</button>
-          <a className="chu" href={toi(-1)}>Mẫu trước</a>
-          <a className="chu" href={toi(1)}>Mẫu sau</a>
-          <button className="chu" onClick={doiTieng}>{coTieng ? 'Tắt tiếng' : 'Bật tiếng'}</button>
+          <a className="chu" href={toi(-1)} aria-label="Mẫu trước"><span>Mẫu </span>trước</a>
+          <a className="chu" href={toi(1)} aria-label="Mẫu sau"><span>Mẫu </span>sau</a>
+          <button className="chu tieng" onClick={doiTieng}>{coTieng ? 'Tắt tiếng' : 'Bật tiếng'}</button>
+          <button className="chu them" aria-expanded={moTin} onClick={() => datMoTin(!moTin)}>{moTin ? 'Thu gọn' : 'Tải mã'}</button>
         </div>
         <div className="noi">
           <h2>{m.ten}</h2>
